@@ -34,6 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
 .nav-btn svg{flex:none}
 .grp{font-size:12px;color:#6B7280;margin:4px 12px 6px;letter-spacing:.02em}
 .seg{border:0;background:transparent;padding:8px 12px;border-radius:8px;font:600 13px/1 inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+.chk{width:18px;height:18px;accent-color:#2F45E8;cursor:pointer;vertical-align:middle}
 .seg.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.12)}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:13px;font-weight:600;color:#374151}
@@ -369,13 +370,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
               <div class="field" style="flex:0 1 220px"><label for="fs">{{ t.cStatus }}</label><select id="fs" class="input" value="{{ fStatus }}" onChange="{{ onFStatus }}"><option value="">{{ t.allOpt }}</option><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
               <div class="field" style="flex:0 1 240px"><label for="ff">{{ t.driver }}</label><select id="ff" class="input" value="{{ fDrv }}" onChange="{{ onFDrv }}"><option value="">{{ t.allOpt }}</option><sc-for list="{{ drvFilterOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
             </div>
+            <sc-if value="{{ bk.any }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:12px;background:#EEF2FF;border-radius:12px;padding:12px 14px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-weight:700;color:#1E3A8A;margin-right:auto">{{ bk.count }}</span>
+                  <button onClick="{{ bk.toggleRenew }}" class="btn btn-soft" style="background:#fff">{{ t.renew }}</button>
+                  <button onClick="{{ bk.print1 }}" class="btn btn-blue">{{ t.print1 }}</button>
+                  <button onClick="{{ bk.print2 }}" class="btn btn-blue">{{ t.print2 }}</button>
+                  <button onClick="{{ bk.clear }}" class="btn btn-ghost">{{ t.cancel }}</button>
+                </div>
+                <sc-if value="{{ bk.open }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:10px;padding:10px 12px">
+                    <span style="font-size:13px;font-weight:600">{{ t.bulkTerm }}</span>
+                    <div style="display:flex;gap:4px;background:#F1F2F6;border-radius:10px;padding:3px"><sc-for list="{{ bk.terms }}" as="q" hint-placeholder-count="4"><button onClick="{{ q.pick }}" class="seg {{ q.cls }}" style="padding:6px 10px;font-size:12px">{{ q.label }}</button></sc-for></div>
+                    <div style="display:flex;gap:4px;background:#F1F2F6;border-radius:10px;padding:3px"><sc-for list="{{ bk.modes }}" as="q" hint-placeholder-count="2"><button onClick="{{ q.pick }}" class="seg {{ q.cls }}" style="padding:6px 10px;font-size:12px">{{ q.label }}</button></sc-for></div>
+                    <span style="font-size:13px;color:var(--muted);flex:1 1 180px">{{ bk.preview }}</span>
+                    <button onClick="{{ bk.apply }}" class="btn btn-blue">{{ t.bulkApply }}</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ yvMsg }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:14px;font-weight:600;border-radius:12px;padding:10px 14px;background:{{ yvMsgBg }};color:{{ yvMsgColor }}">{{ yvMsg }}</div></sc-if>
             <div style="overflow-x:auto">
               <table class="tbl">
-                <thead><tr><th>№</th><th>{{ t.h1 }}</th><th>{{ t.h2 }}</th><th>{{ t.car }}</th><th>{{ t.period2 }}</th><th>{{ t.cStatus }}</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ t.actions }}</span></th></tr></thead>
+                <thead><tr><th style="width:36px"><input type="checkbox" class="chk" aria-label="{{ t.selAll }}" checked="{{ bk.all }}" onChange="{{ bk.toggleAll }}"></th><th>№</th><th>{{ t.h1 }}</th><th>{{ t.h2 }}</th><th>{{ t.car }}</th><th>{{ t.period2 }}</th><th>{{ t.cStatus }}</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ t.actions }}</span></th></tr></thead>
                 <tbody>
-                  <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><tr><td colspan="7" style="text-align:center;padding:36px 12px;color:var(--muted);white-space:normal">{{ noRowsText }}</td></tr></sc-if>
+                  <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><tr><td colspan="8" style="text-align:center;padding:36px 12px;color:var(--muted);white-space:normal">{{ noRowsText }}</td></tr></sc-if>
                   <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
-                    <tr>
+                    <tr style="background:{{ r.selBg }}">
+                      <td><input type="checkbox" class="chk" aria-label="№ {{ r.raqam }}" checked="{{ r.sel }}" onChange="{{ r.toggle }}"></td>
                       <td style="font-weight:700">{{ r.raqam }}</td>
                       <td><div style="font-weight:600">{{ r.d1Name }}</div><div style="font-size:12px;color:var(--muted)">{{ r.d1Phone }}</div></td>
                       <td>{{ r.d2Name }}</td>
@@ -470,9 +493,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
         <div style="display:flex;flex-direction:column;gap:16px">
           <div data-noprint="1" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button onClick="{{ goList }}" class="btn btn-soft">{{ t.back }}</button>
-            <button onClick="{{ printIt }}" class="btn btn-blue">
+            <button onClick="{{ printP1 }}" class="btn btn-blue">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"></path></svg>
-              {{ t.print }}</button>
+              {{ t.print1 }}</button>
+            <button onClick="{{ printP2 }}" class="btn btn-blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"></path></svg>
+              {{ t.print2 }}</button>
             <button onClick="{{ c.word }}" class="btn btn-dark">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
               {{ t.wordBtn }}</button>
@@ -974,7 +1000,7 @@ const L = {
   addExtra:"+ Qo'shimcha haydovchi qo'shish", extraHint:"Bitta mashinada ikkinchi haydovchi ishlasa qo'shing.", remove:"Olib tashlash",
   noDrivers:"Haydovchi tanlash uchun avval «Yangi haydovchi» bo'limida haydovchi qo'shing.", addDriverBtn:"Haydovchi qo'shish",
   note:"Izoh", notePh:"Masalan: yo'nalish yoki qo'shimcha ma'lumot",
-  save:"Saqlash", cancel:"Bekor qilish", back:"← Ro'yxatga", print:"Chop etish", wordBtn:"~Word~ yuklab olish", del:"O'chirish", renew:"Uzaytirish",
+  save:"Saqlash", cancel:"Bekor qilish", back:"← Ro'yxatga", print:"Chop etish", wordBtn:"~Word~ yuklab olish", del:"O'chirish", renew:"Uzaytirish",print1:"1-betni chop etish",print2:"2-betni chop etish",selAll:"Hammasini belgilash",bulkTerm:"Yangi muddat:",bulkApply:"Muddatini uzaytirish",
   seeNotif:"Ko'rish", readAll:"Hammasini o'qildi", markRead:"O'qildi", noNotif:"Hozircha bildirishnoma yo'q. Yo'l varaqasi tugashiga 7 kun qolganda shu yerda eslatma chiqadi.",
   askDel:"O'chirilsinmi?", yes:"Ha", no:"Yo'q", yesDel:"Ha, o'chirish", reqHint:"* — majburiy maydon",
   kb:"Bilim bazasi", kbSub:"Hujjat shablonlari: yo'l varaqasi va mehnat shartnomasi",
@@ -1660,7 +1686,7 @@ function blankE(ent){
 
 class Component extends DCLogic {
   state = { view:'dash', items:null, q:'', fStatus:'', fDrv:'', curId:null, form:null, editId:null, err:'', range:'12', script:'lat',
-    readN:[], notifOpen:false, tpl:{}, kbMsg:null, yvMsg:null, ent:'drivers', photoErr:'', delId:null, askDelCur:false, eForm:null, eEditId:null, eq:'', flash:'',
+    readN:[], notifOpen:false, sel:[], bulkOpen:false, bulkN:1, bulkMode:'new', tpl:{}, kbMsg:null, yvMsg:null, ent:'drivers', photoErr:'', delId:null, askDelCur:false, eForm:null, eEditId:null, eq:'', flash:'',
     data:{drivers:[],staff:STAFF_SEED,firms:[],payments:[],fond:[]} };
   componentDidMount(){
     let items; try{items=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -1774,6 +1800,47 @@ class Component extends DCLogic {
       this.setState({yvMsg:{ok:0,text:e&&e.message==='nolib'?"Word bilan ishlash kutubxonasi yuklanmadi. Internetni tekshirib, sahifani yangilang.":"Yo'l varaqasini tuzib bo'lmadi. Bilim bazasidagi shablonni tekshiring."}});
     }
   }
+  openPrint(pages,styles,extraCss){
+    const html='<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Hujjat</title>'+styles+'<style>'+PRINT_CSS+'.pg{overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.pgi{transform-origin:top left}.pg .a4,.pg .sheet{padding:0!important;width:auto!important;box-shadow:none!important;margin:0!important;min-height:0!important}@media screen{.pg{margin:0 auto 16px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}}'+extraCss+'</style></head><body>'+
+      pages.map(h=>'<div class="pg"><div class="pgi">'+h+'</div></div>').join('')+
+      '<scr'+'ipt>function fit(){document.querySelectorAll(".pg").forEach(function(pg){var i=pg.firstElementChild;i.style.zoom="";var h=i.scrollHeight,H=pg.clientHeight;if(h>H)i.style.zoom=String(Math.floor(H/h*1000)/1000);});}'+
+      'window.addEventListener("load",function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fit();setTimeout(function(){window.focus();window.print();},350);});});</scr'+'ipt></body></html>';
+    let w=null;
+    try{const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));w=window.open(url,'_blank');setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(e){}},60000);}catch(e){w=null;}
+    return !!w;
+  }
+  /* yo'l varaqalarining faqat bitta betini (0 — 1-bet, 1 — 2-bet) chop etish; bir yoki bir nechta varaqa */
+  printYV(list,idx){
+    const tp=this.state.tpl.yol;
+    if(tp&&tp.mode!=='html'){
+      if(list.length===1&&idx===0){this.printSheet();return;}
+      this.setState({yvMsg:{ok:0,text:"Yuklangan Word shablonda betlar ajratilmagan. Bilim bazasida shablonni muharrirda tuzing (yoki standartga qaytaring)."}});return;}
+    const h=(tp&&tp.html)||DEFAULT_HTML.yol, nw=NEWCH.test(htmlText(h));
+    const parts=[];
+    [...list].sort((a,b)=>(Number(a.raqam)||0)-(Number(b.raqam)||0)).forEach(c=>{
+      const box=document.createElement('div');box.innerHTML=fillHtml(h,this.valsFor(c,nw));
+      const pg=[];let cur=[];Array.from(box.childNodes).forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('pgbreak')){pg.push(cur);cur=[];}else cur.push(n);});pg.push(cur);
+      const p=pg.filter(a=>a.length)[idx];if(p)parts.push(p.map(n=>n.outerHTML||n.textContent||'').join(''));});
+    if(!parts.length){this.setState({yvMsg:{ok:0,text:"Shablonda "+(idx+1)+"-bet topilmadi."}});return;}
+    const nm=(idx+1)+'-bet';
+    if(this.openPrint(parts.map(x=>'<div class="a4 sheetdoc">'+x+'</div>'),'','.pg{height:276mm;width:190mm}')){
+      this.setState({yvMsg:{ok:1,text:parts.length+" ta yo'l varaqasining "+nm+"i yangi oynada ochildi — chop etish oynasi o'zi chiqadi."}});return;}
+    const tmp=document.createElement('div');tmp.className='a4 sheetdoc';tmp.innerHTML=parts.join('<div class="pgbreak"></div>');
+    this.makePdf(tmp,'yol-varaqalari-'+nm);
+  }
+  bulkRenew(){
+    const s=this.state,items=s.items||[],ids=s.sel||[],n=s.bulkN||1;if(!ids.length)return;
+    const per=it=>{let dan=addDays(it.gacha,1);if(dan<today())dan=today();return {dan,gacha:addDays(addMonths(dan,n),-1)};};
+    let out,cnt=0;
+    if(s.bulkMode==='same'){out=items.map(it=>{if(ids.indexOf(it.id)<0)return it;cnt++;return {...it,...per(it)};});}
+    else{let max=items.reduce((a,c)=>Math.max(a,Number(c.raqam)||0),0);const drivers=s.data.drivers||[];
+      const add=items.filter(it=>ids.indexOf(it.id)>=0).sort((a,b)=>(Number(a.raqam)||0)-(Number(b.raqam)||0)).map((it,i)=>{cnt++;
+        const d1=drivers.find(x=>x.id===it.h1)||it.d1||null,d2=it.h2?(drivers.find(x=>x.id===it.h2)||it.d2||null):null;
+        return {id:'y'+Date.now()+'_'+i,raqam:++max,...per(it),h1:it.h1,h2:it.h2||'',izoh:'',lits:it.lits||'',litsGacha:it.litsGacha||'',yonalish:it.yonalish||'',d1:snap(d1),d2:snap(d2),created:today()};});
+      out=[...add.reverse(),...items];}
+    this.persist(out);
+    this.setState({sel:s.bulkMode==='same'?ids:[],bulkOpen:false,yvMsg:{ok:1,text:cnt+" ta yo'l varaqasining muddati uzaytirildi"+(s.bulkMode==='same'?'.':' (yangi raqamlar bilan).')}});
+  }
   printSheet(fname){
     const node=document.querySelector('.sheetdoc')||document.querySelector('article.sheet');
     const done=ok=>this.setState({yvMsg:ok?{ok:1,text:"Hujjat yangi oynada ochildi — chop etish oynasi o'zi chiqadi."}:{ok:0,text:"Brauzer bu oynada chop etishni to'sib qo'ydi. «Word yuklab olish» tugmasini bosing va faylni Word'da chop eting."}});
@@ -1786,13 +1853,7 @@ class Component extends DCLogic {
       extraCss='.mehdx section.docx,.mehdx section.docx *{font-family:"Times New Roman",Times,serif !important}@page{size:A4;margin:0}.mehdx section.docx{box-shadow:none!important;margin:0!important;height:auto!important;min-height:0!important;overflow:visible!important}.pg{height:296mm;width:210mm}';}
     else{let cur=[];Array.from(node.childNodes).forEach(n=>{if(n.nodeType===1&&n.classList&&n.classList.contains('pgbreak')){pages.push(cur);cur=[];}else cur.push(n);});pages.push(cur);
       pages=pages.filter(a=>a.length).map(a=>'<div class="'+node.className+'">'+a.map(n=>n.outerHTML||n.textContent||'').join('')+'</div>');extraCss='.pg{height:276mm;width:190mm}';}
-    const html='<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Hujjat</title>'+styles+'<style>'+PRINT_CSS+'.pg{overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.pgi{transform-origin:top left}.pg .a4,.pg .sheet{padding:0!important;width:auto!important;box-shadow:none!important;margin:0!important;min-height:0!important}@media screen{.pg{margin:0 auto 16px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}}'+extraCss+'</style></head><body>'+
-      pages.map(h=>'<div class="pg"><div class="pgi">'+h+'</div></div>').join('')+
-      '<scr'+'ipt>function fit(){document.querySelectorAll(".pg").forEach(function(pg){var i=pg.firstElementChild;i.style.zoom="";var h=i.scrollHeight,H=pg.clientHeight;if(h>H)i.style.zoom=String(Math.floor(H/h*1000)/1000);});}'+
-      'window.addEventListener("load",function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){fit();setTimeout(function(){window.focus();window.print();},350);});});</scr'+'ipt></body></html>';
-    let w=null;
-    try{const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));w=window.open(url,'_blank');setTimeout(()=>{try{URL.revokeObjectURL(url);}catch(e){}},60000);}catch(e){w=null;}
-    if(w){done(true);return;}
+    if(this.openPrint(pages,styles,extraCss)){done(true);return;}
     this.makePdf(node,fname);
   }
   async makePdf(node,fname){
@@ -1986,7 +2047,7 @@ class Component extends DCLogic {
   }
   setScript(script){this.setState({script});try{localStorage.setItem(SKEY,script);}catch(e){}}
   blank(){const items=this.state.items||[];const max=items.reduce((a,c)=>Math.max(a,Number(c.raqam)||0),0);const d=today();const last=items.reduce((a,c)=>!a||(Number(c.raqam)||0)>(Number(a.raqam)||0)?c:a,null);return {raqam:String(max+1),dan:d,gacha:addMonths(d,1),h1:'',h2:'',showH2:false,izoh:'',lits:'',litsGacha:'',yonalish:last&&last.yonalish||''};}
-  go(view,extra){if(this.state.cam){this.stopCam();}this.setState({view,err:'',delId:null,askDelCur:false,notifOpen:false,cam:null,...extra});try{window.scrollTo(0,0);}catch(e){}}
+  go(view,extra){if(this.state.cam){this.stopCam();}this.setState({view,err:'',delId:null,askDelCur:false,notifOpen:false,cam:null,...(view==='list'?{yvMsg:null}:{}),...extra});try{window.scrollTo(0,0);}catch(e){}}
   renderVals(){
     const s=this.state, items=s.items||[], mode=s.script;
     const T=x=>conv(mode,x);
@@ -2124,7 +2185,22 @@ class Component extends DCLogic {
     // ro'yxat
     const q=s.q.trim().toLowerCase();
     const hay=it=>{const a=drvOf(it.h1,it.d1)||{},b=it.h2?(drvOf(it.h2,it.d2)||{}):{};const r=[it.raqam,fio(a),fio(b),a.davlatRaqam,a.telefon,b.telefon,it.izoh].join(' ');return (r+' '+conv('cyr',r)+' '+conv('new',r)).toLowerCase();};
-    const rows=sorted.filter(it=>(!q||hay(it).includes(q))&&(!s.fStatus||stOf(it).key===s.fStatus)&&(!s.fDrv||it.h1===s.fDrv||it.h2===s.fDrv)).map(deco);
+    const selIds=(s.sel||[]).filter(id=>items.some(c=>c.id===id));
+    const togSel=id=>this.setState(st=>{const a=st.sel||[];return {sel:a.indexOf(id)<0?[...a,id]:a.filter(x=>x!==id),yvMsg:null};});
+    const rows=sorted.filter(it=>(!q||hay(it).includes(q))&&(!s.fStatus||stOf(it).key===s.fStatus)&&(!s.fDrv||it.h1===s.fDrv||it.h2===s.fDrv)).map(it=>{const on=selIds.indexOf(it.id)>=0;return {...deco(it),sel:on,selBg:on?'#F5F7FF':'',toggle:()=>togSel(it.id)};});
+    const selItems=items.filter(c=>selIds.indexOf(c.id)>=0);
+    const bN=s.bulkN||1;
+    const bPer=selItems.map(it=>{let d=addDays(it.gacha,1);if(d<today())d=today();return fd(d)+' – '+fd(addDays(addMonths(d,bN),-1));});
+    const bk={any:selIds.length>0,count:T(selIds.length+' ta tanlandi'),open:!!s.bulkOpen,
+      all:rows.length>0&&rows.every(r=>r.sel),
+      toggleAll:()=>{const vis=rows.map(r=>r.id);const allOn=vis.every(id=>selIds.indexOf(id)>=0);this.setState({yvMsg:null,sel:allOn?selIds.filter(id=>vis.indexOf(id)<0):Array.from(new Set([...selIds,...vis]))});},
+      clear:()=>this.setState({sel:[],bulkOpen:false,yvMsg:null}),
+      toggleRenew:()=>this.setState({bulkOpen:!s.bulkOpen}),
+      print1:()=>this.printYV(selItems,0),print2:()=>this.printYV(selItems,1),
+      terms:[[1,'1 oy'],[3,'3 oy'],[6,'6 oy'],[12,'1 yil']].map(([n,l])=>({label:T(l),cls:bN===n?'on':'',pick:()=>this.setState({bulkN:n})})),
+      modes:[['new','Yangi raqam bilan'],['same','Shu raqamning o\'zida']].map(([k,l])=>({label:T(l),cls:(s.bulkMode||'new')===k?'on':'',pick:()=>this.setState({bulkMode:k})})),
+      preview:bPer.length?(new Set(bPer).size===1?bPer[0]:T('har biri o\'z muddatidan keyin')):'',
+      apply:()=>this.bulkRenew()};
     // forma
     const form=s.form||this.blank();
     const setForm=patch=>this.setState(st=>({form:{...(st.form||this.blank()),...patch}}));
@@ -2243,6 +2319,7 @@ class Component extends DCLogic {
           steps:["Google Sheets'da yangi jadval oching (masalan, «Firma 2026 baza»).","Kengaytmalar → Apps Script. Ichidagi kodni o'chirib, pastdagi havoladagi Code.gs kodini to'liq qo'ying va saqlang.","Xohlasangiz, koddagi PAROL qatoriga parol yozing (shu sahifadagi «Parol» maydoniga ham o'shani yozasiz).","Joylashtirish → Yangi joylashtirish → turi «Veb-ilova»; «Kim nomidan»: Men, «Kim kira oladi»: Hamma. Ruxsat bering.","Chiqqan veb-ilova URL'ini (…/exec bilan tugaydi) yuqoridagi maydonga qo'ying va «Saqlash va ulanish» ni bosing.","Birinchi marta: «Hozirgi ma'lumotlarni Sheets'ga yuborish» — shu kompyuterdagi ma'lumotlar jadvalga o'tadi."].map(T)};})(),
       yvMsg:s.yvMsg?T(s.yvMsg.text):'',yvMsgBg:s.yvMsg&&s.yvMsg.ok?'#DCFCE7':'#FEF2F2',yvMsgColor:s.yvMsg&&s.yvMsg.ok?'#14532D':'#991B1B',
       printIt:()=>this.printSheet(),
+      printP1:()=>cur&&this.printYV([cur],0),printP2:()=>cur&&this.printYV([cur],1),bk,
       editCur:()=>cur&&this.editItem(cur),
       delCur:()=>this.setState({askDelCur:true}),delCurNo:()=>this.setState({askDelCur:false}),
       askCur:!!s.askDelCur,askCurText:cur?T("Yo'l varaqasi № "+cur.raqam+" butunlay o'chirilsinmi?"):'',
