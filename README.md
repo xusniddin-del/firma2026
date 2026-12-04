@@ -34,3 +34,8 @@ Menyudagi **Karta (GPS)** bo'limi mashinalarni xaritada jonli ko'rsatadi (Tracca
 1. Bo'limda **Sozlama**: server manzili (`https://demo3.traccar.org`), Traccar akkaunti email va paroli.
 2. Traccar'dagi qurilma **IMEI** yoki **nomi (davlat raqami)** Mashinalar bo'limidagi bilan bir xil bo'lsa, avtomatik bog'lanadi.
 3. Telefonni sinash: Traccar Client ilovasi → Server URL `http://demo3.traccar.org:5055` → Device identifier'ni Traccar saytida qurilma qilib qo'shing.
+
+### Treklar
+Karta sahifasidagi **Treklar** yorlig'i: obyekt va vaqt oralig'i (Bugun / Kecha / Hafta / Oy) tanlanadi → **Trek chizish**.
+Xaritada yo'l (A → B), to'xtash joylari; chapda masofa, maks tezlik, harakat vaqti, safarlar va to'xtashlar ro'yxati.
+**Excel** tugmasi safarlar va to'xtashlarni CSV faylga yuklaydi (Excel ochadi).
