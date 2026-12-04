@@ -1,6 +1,6 @@
 # Firma 2026 — admin panel
 
-Haydovchilar, yo'l varaqalari, ichki xodimlar, firmalar, to'lovlar va fond uchun admin panel.
+Haydovchilar, mashinalar (GPS qurilma, SIM karta), yo'l varaqalari, ichki xodimlar, firmalar, to'lovlar va fond uchun admin panel.
 Interfeys uch alifboda ishlaydi: lotin, kirill va yangi lotin (Ö, Ğ, Ş, Ç).
 
 ## Fayllar
@@ -20,3 +20,11 @@ Shundan keyin har bir o'zgarish avtomatik Google Sheets'ga yoziladi va boshqa ko
 (har bir kompyuterda Sozlamalar'ga bir marta URL va parolni kiritish kerak).
 
 Apps Script kodi o'zgartirilsa: **Joylashtirish → Joylashtirishlarni boshqarish → tahrirlash → Yangi versiya**.
+
+## Mashinalar va SIM kartalar
+- **Mashinalar**: davlat raqami, rusumi, GPS qurilma (IMEI, plomba), SIM karta, haydovchi, holati (Faol / Bekor qilingan / Brak).
+- **SIM kartalar**: raqam, operator, tarif, oylik to'lov, kimniki, holati. Qaysi mashinaga biriktirilgani avtomatik ko'rinadi.
+- Birinchi ochilganda UZGPS AKT №20484 bo'yicha 12 ta mashina va SIM karta o'zi kiritiladi.
+
+Bu bo'limlar Google Sheets'ga saqlanishi uchun `apps-script/Code.gs` ni yangilang
+(**Joylashtirish → Joylashtirishlarni boshqarish → tahrirlash → Yangi versiya**).
