@@ -870,6 +870,46 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
           </sc-if>
           <div class="gps-wrap">
             <section class="card gps-list">
+              <div style="display:flex;gap:4px;background:#F1F2F6;border-radius:10px;padding:4px">
+                <sc-for list="{{ gps.tabs }}" as="tb" hint-placeholder-count="2"><button onClick="{{ tb.pick }}" class="seg {{ tb.cls }}" style="flex:1">{{ tb.l }}</button></sc-for>
+              </div>
+              <sc-if value="{{ gps.isTrek }}" hint-placeholder-val="{{ false }}">
+                <div class="gps-scroll">
+                  <div class="field"><label for="t-dev">{{ trk.lDev }}</label>
+                    <select id="t-dev" class="input" value="{{ trk.dev }}" onChange="{{ trk.onDev }}"><option value="">{{ trk.pickL }}</option><sc-for list="{{ trk.devs }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">
+                    <sc-for list="{{ trk.quick }}" as="qb" hint-placeholder-count="4"><button onClick="{{ qb.pick }}" class="gps-chip {{ qb.cls }}" style="padding:8px 4px">{{ qb.l }}</button></sc-for>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div class="field"><label for="t-from">{{ trk.lFrom }}</label><input id="t-from" class="input" type="datetime-local" value="{{ trk.from }}" onChange="{{ trk.onFrom }}" style="padding:9px 8px;font-size:13px"></div>
+                    <div class="field"><label for="t-to">{{ trk.lTo }}</label><input id="t-to" class="input" type="datetime-local" value="{{ trk.to }}" onChange="{{ trk.onTo }}" style="padding:9px 8px;font-size:13px"></div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;font-weight:600;color:#374151">{{ trk.lColor }}</span>
+                    <sc-for list="{{ trk.colors }}" as="cl" hint-placeholder-count="6"><button onClick="{{ cl.pick }}" aria-label="{{ cl.v }}" style="width:22px;height:22px;border-radius:6px;cursor:pointer;background:{{ cl.v }};border:{{ cl.bd }}"></button></sc-for>
+                  </div>
+                  <div style="display:flex;gap:8px"><button onClick="{{ trk.build }}" class="btn btn-blue" style="flex:1;justify-content:center">{{ trk.buildL }}</button><button onClick="{{ trk.excel }}" class="btn btn-soft">{{ trk.excelL }}</button></div>
+                  <sc-if value="{{ trk.msg }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:13px;color:{{ trk.msgColor }};font-weight:600">{{ trk.msg }}</div></sc-if>
+                  <sc-if value="{{ trk.has }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <sc-for list="{{ trk.tiles }}" as="ti" hint-placeholder-count="4"><div style="background:#F4F5F9;border-radius:12px;padding:10px 12px"><div style="font-size:11px;color:var(--muted)">{{ ti.l }}</div><div style="font-size:17px;font-weight:800;margin-top:2px">{{ ti.v }}</div></div></sc-for>
+                    </div>
+                    <div class="grp" style="margin:6px 0 0">{{ trk.tripsL }}</div>
+                    <sc-for list="{{ trk.trips }}" as="tr" hint-placeholder-count="3">
+                      <button onClick="{{ tr.pick }}" class="gps-row" style="padding:10px 12px">
+                        <div style="display:flex;justify-content:space-between;font-size:13px"><b>{{ tr.time }}</b><span class="tag" style="background:#DCFCE7;color:#15803D">{{ tr.km }}</span></div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:4px">{{ tr.sub }}</div>
+                      </button>
+                    </sc-for>
+                    <div class="grp" style="margin:6px 0 0">{{ trk.stopsL }}</div>
+                    <sc-for list="{{ trk.stops }}" as="sp" hint-placeholder-count="3">
+                      <button onClick="{{ sp.pick }}" class="gps-row" style="padding:10px 12px">
+                        <div style="display:flex;justify-content:space-between;font-size:13px"><b>{{ sp.time }}</b><span class="tag" style="background:#E8EDFF;color:#1E3A8A">{{ sp.dur }}</span></div>
+                      </button>
+                    </sc-for>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ gps.isLive }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px;align-items:center">
                 <input class="input" value="{{ gps.q }}" onChange="{{ gps.onQ }}" placeholder="{{ gps.qPh }}" aria-label="{{ gps.qPh }}">
                 <span class="tag" style="background:var(--blue-soft);color:var(--blue)">{{ gps.count }}</span>
@@ -896,6 +936,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
                 </sc-for>
                 <sc-if value="{{ gps.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 8px;text-align:center;font-size:13px;color:var(--muted)">{{ gps.emptyText }}</div></sc-if>
               </div>
+              </sc-if>
             </section>
             <section class="gps-map">
               <div ref="{{ gps.ref }}" style="position:absolute;inset:0"></div>
@@ -1868,6 +1909,8 @@ const GPS_ST = {
   off:{k:'off',t:'Oflayn',bg:'#FEE2E2',c:'#991B1B',dot:'#EF4444'},
   none:{k:'none',t:'Ulanmagan',bg:'#F1F2F6',c:'#565F70',dot:'#9CA3AF'}};
 const kmh = p => p&&p.speed?Math.round(p.speed*1.852):0;
+const fdt = iso => {if(!iso)return '—';const d=new Date(iso);const z=x=>String(x).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes());};
+const dur = ms => {const m=Math.round((ms||0)/60000);return m<60?m+' daq':Math.floor(m/60)+' soat '+(m%60)+' daq';};
 function gpsState(r){if(!r.dev)return GPS_ST.none;if(r.dev.status!=='online')return r.p?GPS_ST.off:GPS_ST.none;return kmh(r.p)>3?GPS_ST.move:GPS_ST.stop;}
 function ago(iso){if(!iso)return '—';const s=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/1000));
   if(s<60)return s+' sek';if(s<3600)return Math.floor(s/60)+' daq';if(s<86400)return Math.floor(s/3600)+' soat';return Math.floor(s/86400)+' kun';}
@@ -2291,11 +2334,11 @@ class Component extends DCLogic {
     const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
     js.onload=()=>{const w=this._gpsLibWait;this._gpsLibWait=null;w.forEach(f=>f());};js.onerror=()=>{this._gpsLibWait=null;this.setState({gpsErr:"Xarita kutubxonasini yuklab bo'lmadi. Internetni tekshiring."});};document.head.appendChild(js);}
   gpsRefCb=el=>{
-    if(!el){clearInterval(this._gpsT);this._gpsT=null;if(this._map){this._map.remove();this._map=null;this._mk={};}return;}
+    if(!el){clearInterval(this._gpsT);this._gpsT=null;if(this._map){this._map.remove();this._map=null;this._mk={};this._trkL=null;}return;}
     this.gpsLib(()=>{if(this._map||!el.isConnected)return;const L=window.L;
       this._map=L.map(el,{zoomControl:true,attributionControl:true}).setView([40.471,71.725],12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this._map);
-      this._mk={};this._gpsFit=false;this.gpsDraw();setTimeout(()=>this._map&&this._map.invalidateSize(),200);});
+      this._mk={};this._gpsFit=false;this.gpsDraw();this.trkDraw(true);setTimeout(()=>this._map&&this._map.invalidateSize(),200);});
     this.gpsLoad();clearInterval(this._gpsT);this._gpsT=setInterval(()=>this.gpsLoad(),10000);};
   async gpsLoad(){const c=this.gpsCfg();if(!c.email||!c.pass){this.setState({gpsSync:'off'});return;}
     const base=(c.url||'').trim().replace(/\/+$/,'');let h;try{h={Authorization:'Basic '+btoa(unescape(encodeURIComponent(c.email+':'+c.pass))),Accept:'application/json'};}catch(e){return;}
@@ -2310,7 +2353,7 @@ class Component extends DCLogic {
       rows.push({id:'d'+d.id,dev:d,car,p:pos[d.id]||null});});
     cars.filter(c=>!used[c.id]&&(c.holat||'Faol')==='Faol').forEach(c=>rows.push({id:'c'+c.id,dev:null,car:c,p:null}));
     return rows.map(r=>({...r,st:gpsState(r)}));}
-  gpsDraw(){const L=window.L;if(!this._map||!L)return;const rows=this.gpsRowsAll().filter(r=>r.p);const sel=this.state.gpsSel;const seen={};
+  gpsDraw(){const L=window.L;if(!this._map||!L)return;const rows=this.state.gpsTab==='trek'?[]:this.gpsRowsAll().filter(r=>r.p);const sel=this.state.gpsSel;const seen={};
     rows.forEach(r=>{seen[r.id]=1;const lbl=r.car?r.car.davlatRaqam:r.dev.name;const cls='gps-pin '+(r.id===sel?'sel':r.st.k);
       const html='<div class="'+cls+'"><span class="gps-pin-dot"></span>'+String(lbl).replace(/[<>&"]/g,'')+'</div>';
       const ll=[r.p.latitude,r.p.longitude];let m=this._mk[r.id];
@@ -2320,6 +2363,39 @@ class Component extends DCLogic {
       m.setZIndexOffset(r.id===sel?1000:0);});
     Object.keys(this._mk).forEach(k=>{if(!seen[k]){this._map.removeLayer(this._mk[k]);delete this._mk[k];}});
     if(!this._gpsFit&&rows.length){this._gpsFit=true;if(rows.length===1)this._map.setView([rows[0].p.latitude,rows[0].p.longitude],15);else this._map.fitBounds(rows.map(r=>[r.p.latitude,r.p.longitude]),{padding:[50,50],maxZoom:15});}}
+  gpsHdr(){const c=this.gpsCfg();return {base:(c.url||'').trim().replace(/\/+$/,''),h:{Authorization:'Basic '+btoa(unescape(encodeURIComponent(c.email+':'+c.pass))),Accept:'application/json'}};}
+  async trkBuild(){const t=this.trkCur();if(!t.dev){this.setState({trkMsg:{ok:0,text:'Obyektni tanlang.'}});return;}
+    if(!t.from||!t.to||new Date(t.from)>=new Date(t.to)){this.setState({trkMsg:{ok:0,text:"Vaqt oralig'ini to'g'ri tanlang."}});return;}
+    const {base,h}=this.gpsHdr();const qs='?deviceId='+encodeURIComponent(t.dev)+'&from='+encodeURIComponent(new Date(t.from).toISOString())+'&to='+encodeURIComponent(new Date(t.to).toISOString());
+    this.setState({trkMsg:{ok:1,text:'Yuklanmoqda…'},trkData:null});
+    try{const get=async u=>{const r=await fetch(base+u+qs,{headers:h});if(r.status===401)throw new Error('401');if(!r.ok)throw new Error('http');return r.json();};
+      const [route,trips,stops,sum]=await Promise.all([get('/api/reports/route'),get('/api/reports/trips'),get('/api/reports/stops'),get('/api/reports/summary')]);
+      const d={route:route||[],trips:trips||[],stops:stops||[],sum:(sum||[])[0]||null};
+      this.setState({trkData:d,trkMsg:d.route.length?null:{ok:0,text:"Bu oraliqda ma'lumot yo'q."}},()=>this.trkDraw(true));}
+    catch(e){this.setState({trkMsg:{ok:0,text:e.message==='401'?"Traccar: email yoki parol noto'g'ri.":"Trekni yuklab bo'lmadi. Internetni tekshiring."}});}}
+  trkCur(){const s=this.state;const n=new Date();const z=x=>String(x).padStart(2,'0');const loc=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());
+    const d0=new Date(n);d0.setHours(0,0,0,0);return {dev:'',from:loc(d0),to:loc(n),color:'#2F45E8',quick:'today',...(s.trk||{})};}
+  trkQuick(k){const n=new Date();const z=x=>String(x).padStart(2,'0');const loc=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes());
+    const a=new Date(n);a.setHours(0,0,0,0);let b=new Date(n);
+    if(k==='yest'){a.setDate(a.getDate()-1);b=new Date(a);b.setHours(23,59,0,0);}else if(k==='week'){a.setDate(a.getDate()-6);}else if(k==='month'){a.setDate(a.getDate()-29);}
+    this.setState({trk:{...this.trkCur(),from:loc(a),to:loc(b),quick:k}});}
+  trkDraw(fit){const L=window.L;if(!this._map||!L)return;if(this._trkL){this._map.removeLayer(this._trkL);this._trkL=null;}
+    const d=this.state.trkData;if(this.state.gpsTab!=='trek'||!d||!d.route.length)return;const col=this.trkCur().color;
+    const pts=d.route.map(p=>[p.latitude,p.longitude]);const g=L.layerGroup();
+    L.polyline(pts,{color:col,weight:5,opacity:.85}).addTo(g);
+    const dot=(ll,bg,t)=>L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="gps-pin" style="background:'+bg+'">'+t+'</div>',iconSize:null,iconAnchor:[0,34]})}).addTo(g);
+    d.stops.forEach((x,i)=>{if(x.latitude!=null)L.circleMarker([x.latitude,x.longitude],{radius:7,color:'#fff',weight:2,fillColor:'#2F45E8',fillOpacity:1}).bindTooltip(fdt(x.startTime)+' · '+dur(x.duration)).addTo(g);});
+    dot(pts[0],'#15803D','A');dot(pts[pts.length-1],'#B91C1C','B');
+    g.addTo(this._map);this._trkL=g;if(fit)this._map.fitBounds(pts,{padding:[40,40],maxZoom:16});}
+  trkFocus(lat,lon){if(this._map&&lat!=null)this._map.setView([lat,lon],16);}
+  trkExcel(){const d=this.state.trkData;const t=this.trkCur();if(!d){this.setState({trkMsg:{ok:0,text:'Avval trekni chizing.'}});return;}
+    const dev=(this.gpsRowsAll().find(r=>r.dev&&String(r.dev.id)===String(t.dev))||{});const name=(dev.car&&dev.car.davlatRaqam)||(dev.dev&&dev.dev.name)||'';
+    const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['Obyekt',name],['Davr',fdt(t.from)+' – '+fdt(t.to)],[],['№','Boshlandi','Tugadi','Davomiyligi','Masofa (km)',"Maks tezlik (km/soat)","O'rtacha tezlik (km/soat)"]];
+    d.trips.forEach((x,i)=>rows.push([i+1,fdt(x.startTime),fdt(x.endTime),dur(x.duration),(x.distance/1000).toFixed(1),Math.round(x.maxSpeed*1.852),Math.round(x.averageSpeed*1.852)]));
+    rows.push([]);rows.push(["To'xtashlar"]);rows.push(['№','Boshlandi','Tugadi','Davomiyligi','Kenglik','Uzunlik']);
+    d.stops.forEach((x,i)=>rows.push([i+1,fdt(x.startTime),fdt(x.endTime),dur(x.duration),x.latitude,x.longitude]));
+    const csv='﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='Trek '+plateKey(name)+' '+String(t.from).slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
   gpsPick(id){this.setState({gpsSel:id},()=>{this.gpsDraw();const r=this.gpsRowsAll().find(x=>x.id===id);if(r&&r.p&&this._map)this._map.setView([r.p.latitude,r.p.longitude],Math.max(this._map.getZoom(),15));});}
   sheetRefCb=el=>{this.sheetEl=el;if(el){el.innerHTML=this.sheetHtml||'';el.__h=this.sheetHtml;}};
   componentDidUpdate(){if(this.sheetEl&&this.sheetEl.__h!==this.sheetHtml){this.sheetEl.innerHTML=this.sheetHtml||'';this.sheetEl.__h=this.sheetHtml;}}
@@ -2553,7 +2629,24 @@ class Component extends DCLogic {
           speedL:T('Tezlik'),speed:r.p?kmh(r.p)+' km/s':'—',ignL:T('Zajig.'),ign:T(ig[0]),ignColor:ig[1],lastL:T('Signal'),last:r.p?T(ago(r.p.fixTime||r.p.deviceTime)):'—',
           pick:()=>this.gpsPick(r.id)};}),
         empty:!view.length,emptyText:T(gpsAll.length?"Bu filtr bo'yicha obyekt yo'q.":"Hali mashina yo'q. Mashinalar bo'limida qo'shing."),
-        hasSel:!!selV,selTitle:selV?selV.title:'',selSt:selV?selV.st:'',selStBg:selV?selV.stBg:'',selStColor:selV?selV.stColor:'',selKv:selV?selV.kv:[],close:()=>this.setState({gpsSel:null},()=>this.gpsDraw()),closeL:T('Yopish'),ref:this.gpsRefCb};})();
+        tabs:[['live','Jonli'],['trek','Treklar']].map(([k,l])=>({l:T(l),cls:(s.gpsTab||'live')===k?'on':'',pick:()=>this.setState({gpsTab:k,gpsSel:null},()=>{this.gpsDraw();this.trkDraw(true);})})),
+        isTrek:s.gpsTab==='trek',isLive:s.gpsTab!=='trek',hasSel:!!selV&&s.gpsTab!=='trek',selTitle:selV?selV.title:'',selSt:selV?selV.st:'',selStBg:selV?selV.stBg:'',selStColor:selV?selV.stColor:'',selKv:selV?selV.kv:[],close:()=>this.setState({gpsSel:null},()=>this.gpsDraw()),closeL:T('Yopish'),ref:this.gpsRefCb};})();
+    const trkV=(()=>{const t=this.trkCur(),d=s.trkData,T2=x=>T(x);
+      const devs=gpsAll.filter(r=>r.dev).map(r=>({v:String(r.dev.id),l:(r.car?r.car.davlatRaqam:r.dev.name)}));
+      const sum=d&&d.sum;const trips=d?d.trips:[];const mv=trips.reduce((n,x)=>n+(x.duration||0),0);
+      const km=sum?sum.distance/1000:trips.reduce((n,x)=>n+(x.distance||0),0)/1000;
+      return {lDev:T2('Obyekt'),pickL:T2(devs.length?'— tanlang —':"— Traccar'ga ulangan qurilma yo'q —"),dev:t.dev,devs,
+        onDev:e=>this.setState({trk:{...t,dev:e.target.value}}),
+        quick:[['today','Bugun'],['yest','Kecha'],['week','Hafta'],['month','Oy']].map(([k,l])=>({l:T2(l),cls:t.quick===k?'on':'',pick:()=>this.trkQuick(k)})),
+        lFrom:T2('Boshlanishi'),lTo:T2('Tugashi'),from:t.from,to:t.to,onFrom:e=>this.setState({trk:{...t,from:e.target.value,quick:''}}),onTo:e=>this.setState({trk:{...t,to:e.target.value,quick:''}}),
+        lColor:T2('Trek rangi'),colors:['#2F45E8','#EF4444','#F97316','#EAB308','#22C55E','#06B6D4','#9333EA'].map(v=>({v,bd:t.color===v?'3px solid #111827':'1px solid #E7E9F0',pick:()=>this.setState({trk:{...t,color:v}},()=>this.trkDraw(false))})),
+        build:()=>this.trkBuild(),buildL:T2('Trek chizish'),excel:()=>this.trkExcel(),excelL:'Excel',
+        msg:s.trkMsg?T2(s.trkMsg.text):'',msgColor:s.trkMsg&&!s.trkMsg.ok?'#B91C1C':'var(--muted)',
+        has:!!(d&&d.route.length),
+        tiles:[['Masofa',km.toFixed(1)+' km'],['Maks tezlik',(sum?Math.round(sum.maxSpeed*1.852):0)+' km/soat'],["Harakatda",dur(mv)],["Safarlar / to'xtash",trips.length+' / '+(d?d.stops.length:0)]].map(([l,v])=>({l:T2(l),v:T2(v)})),
+        tripsL:T2('Safarlar'),stopsL:T2("To'xtashlar"),
+        trips:trips.map(x=>({time:fdt(x.startTime)+' – '+fdt(x.endTime).slice(6),km:(x.distance/1000).toFixed(1)+' km',sub:T2(dur(x.duration)+' · maks '+Math.round(x.maxSpeed*1.852)+' km/soat'),pick:()=>this.trkFocus(x.startLat,x.startLon)})),
+        stops:(d?d.stops:[]).map(x=>({time:fdt(x.startTime)+' – '+fdt(x.endTime).slice(6),dur:T2(dur(x.duration)),pick:()=>this.trkFocus(x.latitude,x.longitude)}))};})();
     const kbm=s.kbMsg;
     const tpls=Object.keys(TEMPLATES).map(k=>{const D=TEMPLATES[k],u=s.tpl[k]||(k==='mehnat'?MEH_DEF:null);const isHtml=!u||u.mode==='html';
       const html=isHtml?((u&&u.html)||DEFAULT_HTML[k]):null;
@@ -2739,7 +2832,7 @@ class Component extends DCLogic {
       crop:{open:!!s.crop,ref:this.cropRefCb,msg:s.cropMsg?T(s.cropMsg.text):'',hasMsg:!!s.cropMsg,msgColor:s.cropMsg&&!s.cropMsg.ok?'#FCA5A5':'#A7F3D0',zoom:String(this._cr?this._cr.zoom:1),onZoom:e=>{if(!this._cr)return;this._cr.zoom=Number(e.target.value);this.setState({cropZoom:this._cr.zoom});this.drawCrop();},
         save:()=>this.saveCrop(),close:()=>{this._cr=null;this.setState({crop:null});}},
       appVer:'v'+APP_VER,
-      isGps:s.view==='gps',gps:gpsV,
+      isGps:s.view==='gps',gps:gpsV,trk:trkV,
       isSettings:s.view==='settings',setCls:navView==='settings'?'on':'',
       goSettings:()=>{const c=s.cfg||{};this.go('settings',{setForm:{url:c.url||'',token:c.token||'',firm:c.firm||''},setMsg:null});},
       syncText:T(({off:"Sheets ulanmagan",loading:"Yuklanmoqda…",saving:"Saqlanmoqda…",ok:"Sheets ✓",err:"Sheets: xato",empty:"Sheets bo'sh"})[s.sync||'off']),
