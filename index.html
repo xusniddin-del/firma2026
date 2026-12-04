@@ -70,6 +70,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
 .mehprev p{margin:0;white-space:pre-wrap;text-align:justify}.mehprev{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.25}
 #__x{}.a4:has(.mehdx){padding:0;min-height:0;width:auto;background:transparent;box-shadow:none}.mehdx section.docx{margin:0 auto 16px;box-shadow:0 2px 12px rgba(17,24,39,.12)}.mehdx section.docx,.mehdx section.docx *{font-family:'Times New Roman',Times,serif !important}
 @media print{.a4{box-shadow:none !important;padding:0 !important;width:auto !important;min-height:0 !important;margin:0 !important}div:has(.sheetdoc),div:has(article.sheet){display:block !important}.a4 table.grid td{padding:0 3pt !important}}
+.gps-wrap{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;height:calc(100vh - 190px);min-height:520px}
+@media (max-width:860px){.gps-wrap{grid-template-columns:1fr;height:auto}.gps-map{height:60vh}}
+.gps-list{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:0}
+.gps-scroll{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding-right:2px}
+.gps-row{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.gps-row:hover{border-color:#C7D2FE}.gps-row.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.gps-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font:600 12px/1 inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+.gps-chip b{color:var(--ink)}.gps-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}.gps-chip.on b{color:#fff}
+.gps-map{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#E9ECF2}
+.gps-pin{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#111827;color:#fff;font:700 12px/1 Inter,sans-serif;padding:7px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(17,24,39,.25);transform:translate(-50%,0);position:relative}
+.gps-pin::after{content:'';position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.gps-pin-dot{width:8px;height:8px;border-radius:50%;background:#9CA3AF}
+.gps-pin.move .gps-pin-dot{background:#22C55E}.gps-pin.stop .gps-pin-dot{background:#60A5FA}.gps-pin.off{background:#6B7280}
+.gps-pin.sel{background:var(--blue);box-shadow:0 6px 18px rgba(47,69,232,.45)}.gps-pin.sel .gps-pin-dot{background:#fff}
+.gps-pop{position:absolute;top:14px;right:14px;z-index:500;width:290px;max-width:calc(100% - 28px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(17,24,39,.18);padding:16px;display:flex;flex-direction:column;gap:10px}
+.gps-kv{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.gps-kv span{color:var(--muted)}.gps-kv b{text-align:right;font-weight:600;word-break:break-all}
 </style>
 </helmet>
 
@@ -821,6 +838,84 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,
         </div>
       </sc-if>
 
+      <!-- GPS KARTA -->
+      <sc-if value="{{ isGps }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px">
+            <div>
+              <h1 style="margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em">{{ gps.title }}</h1>
+              <div class="sub" style="font-size:14px">{{ gps.subtitle }}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)"><span style="width:10px;height:10px;border-radius:50%;background:{{ gps.dot }}"></span>{{ gps.status }}</span>
+              <button onClick="{{ gps.refresh }}" class="btn btn-soft">{{ gps.refreshL }}</button>
+              <button onClick="{{ gps.toggleSet }}" class="btn btn-soft">{{ gps.setL }}</button>
+            </div>
+          </div>
+          <sc-if value="{{ gps.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FEF2F2;color:#991B1B;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5">{{ gps.err }}</div></sc-if>
+          <sc-if value="{{ gps.showSet }}" hint-placeholder-val="{{ false }}">
+            <section class="card" style="display:flex;flex-direction:column;gap:16px">
+              <div><h2 class="ttl">{{ gps.setTitle }}</h2><div class="sub" style="font-size:13px">{{ gps.setSub }}</div></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+                <div class="field"><label for="g-url">{{ gps.lUrl }}</label><input id="g-url" class="input" value="{{ gps.fUrl }}" onChange="{{ gps.onUrl }}" placeholder="https://demo3.traccar.org"></div>
+                <div class="field"><label for="g-em">{{ gps.lEmail }}</label><input id="g-em" class="input" type="email" value="{{ gps.fEmail }}" onChange="{{ gps.onEmail }}" placeholder="email@mail.com"></div>
+                <div class="field"><label for="g-pw">{{ gps.lPass }}</label><input id="g-pw" class="input" type="password" value="{{ gps.fPass }}" onChange="{{ gps.onPass }}"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ gps.saveSet }}" class="btn btn-blue">{{ gps.saveL }}</button></div>
+              <div style="background:#F4F5F9;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6">
+                <b>{{ gps.phoneTitle }}</b>
+                <ol style="margin:6px 0 0;padding-left:18px"><sc-for list="{{ gps.phoneSteps }}" as="st" hint-placeholder-count="4"><li>{{ st }}</li></sc-for></ol>
+              </div>
+            </section>
+          </sc-if>
+          <div class="gps-wrap">
+            <section class="card gps-list">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input class="input" value="{{ gps.q }}" onChange="{{ gps.onQ }}" placeholder="{{ gps.qPh }}" aria-label="{{ gps.qPh }}">
+                <span class="tag" style="background:var(--blue-soft);color:var(--blue)">{{ gps.count }}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <sc-for list="{{ gps.chips }}" as="c" hint-placeholder-count="4">
+                  <button onClick="{{ c.pick }}" class="gps-chip {{ c.cls }}">{{ c.l }} <b>{{ c.n }}</b></button>
+                </sc-for>
+              </div>
+              <div class="gps-scroll">
+                <sc-for list="{{ gps.rows }}" as="r" hint-placeholder-count="6">
+                  <button onClick="{{ r.pick }}" class="gps-row {{ r.cls }}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                      <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:9px;height:9px;border-radius:50%;flex:none;background:{{ r.dot }}"></span><span style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.title }}</span></div>
+                      <span class="tag" style="background:{{ r.stBg }};color:{{ r.stColor }}">{{ r.st }}</span>
+                    </div>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sub }}</div>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--muted)">
+                      <span>{{ r.speedL }} <b style="color:var(--ink)">{{ r.speed }}</b></span>
+                      <span>{{ r.ignL }} <b style="color:{{ r.ignColor }}">{{ r.ign }}</b></span>
+                      <span>{{ r.lastL }} <b style="color:var(--ink)">{{ r.last }}</b></span>
+                    </div>
+                  </button>
+                </sc-for>
+                <sc-if value="{{ gps.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 8px;text-align:center;font-size:13px;color:var(--muted)">{{ gps.emptyText }}</div></sc-if>
+              </div>
+            </section>
+            <section class="gps-map">
+              <div ref="{{ gps.ref }}" style="position:absolute;inset:0"></div>
+              <sc-if value="{{ gps.hasSel }}" hint-placeholder-val="{{ false }}">
+                <div class="gps-pop">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <div style="font-weight:800;font-size:16px">{{ gps.selTitle }}</div>
+                    <button onClick="{{ gps.close }}" class="icon-btn" style="width:30px;height:30px" aria-label="{{ gps.closeL }}">✕</button>
+                  </div>
+                  <span class="tag" style="align-self:flex-start;background:{{ gps.selStBg }};color:{{ gps.selStColor }}">{{ gps.selSt }}</span>
+                  <div class="gps-kv">
+                    <sc-for list="{{ gps.selKv }}" as="k" hint-placeholder-count="8"><span>{{ k.l }}</span><b style="color:{{ k.c }}">{{ k.v }}</b></sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+        </div>
+      </sc-if>
+
       <!-- SHABLON MUHARRIRI -->
       <sc-if value="{{ isTplEdit }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;gap:14px">
@@ -1150,7 +1245,8 @@ const ICON={
   payments:'M3 6h18v12H3zM3 10h18M7 15h4',
   fond:'M4 8h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2h11v3M16 13.5h.01',
   cars:'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
-  sims:'M7 3h7l4 4v14H7zM10 11h5v6h-5zM12.5 11v6'
+  sims:'M7 3h7l4 4v14H7zM10 11h5v6h-5zM12.5 11v6',
+  gps:'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'
 };
 
 /* ---------- Haydovchilar, xodimlar, firmalar ---------- */
@@ -1763,6 +1859,18 @@ ENT.mehnat = {key:'firma-mehnat-v1', nav:'Mehnat shartnomasi', listTitle:'Mehnat
       {label:'Muddati tugagan',value:String(list.length-fa.length),note:'Qayta tuzish kerak',color:'#B91C1C',bar:'#EF4444'}];}};
 const STAFF_SEED = [['Rahimov','Akmal','Bosh menejer','Boshqaruv'],['Karimova','Dilnoza','Sotuv menejeri','Sotuv'],['Tursunov','Sardor','Yurist','Yuridik'],['Yusupova','Malika','Hisobchi','Hisobxona']]
   .map(([f,i,l,b],n)=>({id:'x'+n,familiya:f,ism:i,otasi:'',telefon:'+998 90 55'+n+' 1'+n+' 2'+n,lavozim:l,bolim:b,kirgan:'2025-0'+(n+2)+'-01',holat:'Faol'}));
+/* ---------- GPS yordamchilar ---------- */
+const GPS_KEY = 'firma-traccar-v1';
+const plateKey = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const GPS_ST = {
+  move:{k:'move',t:'Harakatda',bg:'#DCFCE7',c:'#15803D',dot:'#22C55E'},
+  stop:{k:'stop',t:"To'xtagan",bg:'#E8EDFF',c:'#1E3A8A',dot:'#2F45E8'},
+  off:{k:'off',t:'Oflayn',bg:'#FEE2E2',c:'#991B1B',dot:'#EF4444'},
+  none:{k:'none',t:'Ulanmagan',bg:'#F1F2F6',c:'#565F70',dot:'#9CA3AF'}};
+const kmh = p => p&&p.speed?Math.round(p.speed*1.852):0;
+function gpsState(r){if(!r.dev)return GPS_ST.none;if(r.dev.status!=='online')return r.p?GPS_ST.off:GPS_ST.none;return kmh(r.p)>3?GPS_ST.move:GPS_ST.stop;}
+function ago(iso){if(!iso)return '—';const s=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/1000));
+  if(s<60)return s+' sek';if(s<3600)return Math.floor(s/60)+' daq';if(s<86400)return Math.floor(s/3600)+' soat';return Math.floor(s/86400)+' kun';}
 /* ---------- Mashinalar va SIM kartalar (GPS) ---------- */
 const CAR_ST = ['Faol','Bekor qilingan','Brak'];
 const SIM_ST = ['Faol',"Bo'sh (zaxirada)",'Bloklangan'];
@@ -2176,9 +2284,46 @@ class Component extends DCLogic {
   stopCam(){this._camLoop=false;try{(this.camStream&&this.camStream.getTracks()||[]).forEach(t=>t.stop());}catch(e){}this.camStream=null;}
   /* muharrir */
   edRefCb=el=>this.edRef(el);
+  /* ---------- GPS karta (Traccar) ---------- */
+  gpsCfg(){try{return Object.assign({url:'https://demo3.traccar.org',email:'',pass:''},JSON.parse(localStorage.getItem(GPS_KEY))||{});}catch(e){return {url:'https://demo3.traccar.org',email:'',pass:''};}}
+  gpsLib(cb){if(window.L)return cb();if(this._gpsLibWait){this._gpsLibWait.push(cb);return;}this._gpsLibWait=[cb];
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    js.onload=()=>{const w=this._gpsLibWait;this._gpsLibWait=null;w.forEach(f=>f());};js.onerror=()=>{this._gpsLibWait=null;this.setState({gpsErr:"Xarita kutubxonasini yuklab bo'lmadi. Internetni tekshiring."});};document.head.appendChild(js);}
+  gpsRefCb=el=>{
+    if(!el){clearInterval(this._gpsT);this._gpsT=null;if(this._map){this._map.remove();this._map=null;this._mk={};}return;}
+    this.gpsLib(()=>{if(this._map||!el.isConnected)return;const L=window.L;
+      this._map=L.map(el,{zoomControl:true,attributionControl:true}).setView([40.471,71.725],12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(this._map);
+      this._mk={};this._gpsFit=false;this.gpsDraw();setTimeout(()=>this._map&&this._map.invalidateSize(),200);});
+    this.gpsLoad();clearInterval(this._gpsT);this._gpsT=setInterval(()=>this.gpsLoad(),10000);};
+  async gpsLoad(){const c=this.gpsCfg();if(!c.email||!c.pass){this.setState({gpsSync:'off'});return;}
+    const base=(c.url||'').trim().replace(/\/+$/,'');let h;try{h={Authorization:'Basic '+btoa(unescape(encodeURIComponent(c.email+':'+c.pass))),Accept:'application/json'};}catch(e){return;}
+    try{const [rd,rp]=await Promise.all([fetch(base+'/api/devices',{headers:h}),fetch(base+'/api/positions',{headers:h})]);
+      if(rd.status===401||rp.status===401){this.setState({gpsSync:'err',gpsErr:"Traccar: email yoki parol noto'g'ri."});return;}
+      if(!rd.ok||!rp.ok)throw new Error('http');
+      const dev=await rd.json(),pos=await rp.json();const pm={};(pos||[]).forEach(p=>{pm[p.deviceId]=p;});
+      this.setState({gpsDev:Array.isArray(dev)?dev:[],gpsPos:pm,gpsSync:'ok',gpsAt:Date.now(),gpsErr:''},()=>this.gpsDraw());}
+    catch(e){this.setState({gpsSync:'err',gpsErr:"Traccar serveriga ulanib bo'lmadi. Internetni yoki server manzilini tekshiring."});}}
+  gpsRowsAll(){const s=this.state;const cars=(s.data&&s.data.cars)||[];const pos=s.gpsPos||{};const used={};const rows=[];
+    (s.gpsDev||[]).forEach(d=>{const car=cars.find(c=>(c.imei&&c.imei===d.uniqueId)||(c.davlatRaqam&&plateKey(c.davlatRaqam)===plateKey(d.name)));if(car)used[car.id]=1;
+      rows.push({id:'d'+d.id,dev:d,car,p:pos[d.id]||null});});
+    cars.filter(c=>!used[c.id]&&(c.holat||'Faol')==='Faol').forEach(c=>rows.push({id:'c'+c.id,dev:null,car:c,p:null}));
+    return rows.map(r=>({...r,st:gpsState(r)}));}
+  gpsDraw(){const L=window.L;if(!this._map||!L)return;const rows=this.gpsRowsAll().filter(r=>r.p);const sel=this.state.gpsSel;const seen={};
+    rows.forEach(r=>{seen[r.id]=1;const lbl=r.car?r.car.davlatRaqam:r.dev.name;const cls='gps-pin '+(r.id===sel?'sel':r.st.k);
+      const html='<div class="'+cls+'"><span class="gps-pin-dot"></span>'+String(lbl).replace(/[<>&"]/g,'')+'</div>';
+      const ll=[r.p.latitude,r.p.longitude];let m=this._mk[r.id];
+      const icon=L.divIcon({className:'',html,iconSize:null,iconAnchor:[0,34]});
+      if(!m){m=L.marker(ll,{icon}).addTo(this._map);m.on('click',()=>this.setState({gpsSel:r.id},()=>this.gpsDraw()));this._mk[r.id]=m;}
+      else{m.setLatLng(ll);m.setIcon(icon);}
+      m.setZIndexOffset(r.id===sel?1000:0);});
+    Object.keys(this._mk).forEach(k=>{if(!seen[k]){this._map.removeLayer(this._mk[k]);delete this._mk[k];}});
+    if(!this._gpsFit&&rows.length){this._gpsFit=true;if(rows.length===1)this._map.setView([rows[0].p.latitude,rows[0].p.longitude],15);else this._map.fitBounds(rows.map(r=>[r.p.latitude,r.p.longitude]),{padding:[50,50],maxZoom:15});}}
+  gpsPick(id){this.setState({gpsSel:id},()=>{this.gpsDraw();const r=this.gpsRowsAll().find(x=>x.id===id);if(r&&r.p&&this._map)this._map.setView([r.p.latitude,r.p.longitude],Math.max(this._map.getZoom(),15));});}
   sheetRefCb=el=>{this.sheetEl=el;if(el){el.innerHTML=this.sheetHtml||'';el.__h=this.sheetHtml;}};
   componentDidUpdate(){if(this.sheetEl&&this.sheetEl.__h!==this.sheetHtml){this.sheetEl.innerHTML=this.sheetHtml||'';this.sheetEl.__h=this.sheetHtml;}}
-  componentWillUnmount(){try{document.removeEventListener('selectionchange',this._selCb);}catch(e){}this.stopCam();}
+  componentWillUnmount(){clearInterval(this._gpsT);try{document.removeEventListener('selectionchange',this._selCb);}catch(e){}this.stopCam();}
   openEditor(k){const u=this.state.tpl[k];this.edInit=u&&u.mode==='html'?u.html:DEFAULT_HTML[k];this.range=null;this.go('tpledit',{edKey:k,edMsg:null,edSize:'14'});}
   edRef(el){if(!el){this.ed=null;return;}this.ed=el;if(!el.__inited){el.__inited=true;el.innerHTML=this.edInit||'';try{document.execCommand('styleWithCSS',false,false);}catch(e){}}}
   saveRange(){try{const sel=window.getSelection();if(sel&&sel.rangeCount&&this.ed&&this.ed.contains(sel.anchorNode))this.range=sel.getRangeAt(0).cloneRange();}catch(e){}}
@@ -2305,7 +2450,7 @@ class Component extends DCLogic {
     const now=new Date();const ym=today().slice(0,7);
     const drivers=s.data.drivers||[], drvL=dataL.drivers;
     const drvOf=(id,snap)=>drivers.find(x=>x.id===id)||snap||null;
-    const navView=s.view==='lines'?'lines':s.view==='dash'?'dash':s.view==='new'&&!s.editId?'new':(s.view==='elist'||s.view==='eform')?s.ent:s.view==='edoc'?'mehnat':(s.view==='kb'||s.view==='tpledit')?'kb':s.view==='settings'?'settings':s.view==='mehnat'?'mehnat':'list';
+    const navView=s.view==='lines'?'lines':s.view==='dash'?'dash':s.view==='new'&&!s.editId?'new':(s.view==='elist'||s.view==='eform')?s.ent:s.view==='edoc'?'mehnat':(s.view==='kb'||s.view==='tpledit')?'kb':s.view==='settings'?'settings':s.view==='mehnat'?'mehnat':s.view==='gps'?'gps':'list';
     // entity (haydovchi / xodim / firma)
     const ent=ENT[s.ent], eAll=s.data[s.ent]||[], elist=LINE_ENTS.indexOf(s.ent)>=0?dataL[s.ent]:eAll, ef=s.eForm||blankE(s.ent);
     const setF=(k,v)=>this.setState(st=>({eForm:{...(st.eForm||blankE(st.ent)),[k]:v}}));
@@ -2367,13 +2512,48 @@ class Component extends DCLogic {
         this.go('elist',{eq:'',eForm:null,eEditId:null,flash:T(s.eEditId?"O'zgarishlar saqlandi.":ent.newTitle+" saqlandi.")});
       }
     };
-    const nav2=['drivers','cars','sims','staff','firms','kb'].map(k=>{
-      const on=navView===k;const n=(k==='kb'||k==='mehnat')?0:(dataL[k]||[]).length;
-      return {label:T(k==='kb'?'Bilim bazasi':k==='mehnat'?'Mehnat shartnomasi':ENT[k].nav),icon:ICON[k],cls:on?'on':'',badge:n?String(n):'',badgeBg:on?'rgba(255,255,255,.22)':'#EEF0F4',
-        go:()=>k==='kb'?this.go('kb'):k==='mehnat'?this.go('mehnat'):this.goE(k,ENT[k].openForm?'eform':'elist')};});
+    const nav2=['drivers','gps','cars','sims','staff','firms','kb'].map(k=>{
+      const on=navView===k;const n=(k==='kb'||k==='mehnat'||k==='gps')?0:(dataL[k]||[]).length;
+      return {label:T(k==='kb'?'Bilim bazasi':k==='gps'?'Karta (GPS)':k==='mehnat'?'Mehnat shartnomasi':ENT[k].nav),icon:ICON[k],cls:on?'on':'',badge:n?String(n):'',badgeBg:on?'rgba(255,255,255,.22)':'#EEF0F4',
+        go:()=>k==='kb'?this.go('kb'):k==='gps'?this.go('gps'):k==='mehnat'?this.go('mehnat'):this.goE(k,ENT[k].openForm?'eform':'elist')};});
     const nav3=['payments','fond'].map(k=>{
       const on=navView===k;const n=(s.data[k]||[]).length;
       return {label:T(ENT[k].nav),icon:ICON[k],cls:on?'on':'',badge:n?String(n):'',badgeBg:on?'rgba(255,255,255,.22)':'#EEF0F4',go:()=>this.goE(k,'elist')};});
+    const gpsAll=this.gpsRowsAll();
+    const gpsV=(()=>{const gf=s.gpsForm||this.gpsCfg();const cfgOk=!!(this.gpsCfg().email);
+      const q=(s.gpsQ||'').trim().toLowerCase();const flt=s.gpsFlt||'all';
+      const cnt=k=>gpsAll.filter(r=>r.st.k===k).length;
+      const view=gpsAll.filter(r=>flt==='all'||r.st.k===flt).filter(r=>{if(!q)return true;const c=r.car||{};const t=[c.davlatRaqam,c.imei,c.sim,c.haydovchiNomi,r.dev&&r.dev.name,r.dev&&r.dev.uniqueId].join(' ');return (t+' '+conv('cyr',t)).toLowerCase().includes(q);});
+      const order={move:0,stop:1,off:2,none:3};view.sort((a,b)=>order[a.st.k]-order[b.st.k]);
+      const ignOf=p=>{const a=p&&p.attributes||{};return a.ignition===true?['Yoniq','#15803D']:a.ignition===false?["O'chiq",'#B91C1C']:['—','inherit'];};
+      const sel=gpsAll.find(r=>r.id===s.gpsSel);
+      const selV=sel?(()=>{const c=sel.car||{},p=sel.p,a=(p&&p.attributes)||{},ig=ignOf(p);
+        const kv=[['Holat',sel.st.t],['Tezlik',p?kmh(p)+' km/soat':'—'],['Zajiganie',ig[0],ig[1]],['Oxirgi signal',p?ago(p.fixTime||p.deviceTime)+' oldin':'—'],
+          ['Sputniklar',a.sat!=null?String(a.sat):'—'],['Haydovchi',c.haydovchiNomi||'—'],['Rusum',c.rusum||'—'],['IMEI',c.imei||(sel.dev&&sel.dev.uniqueId)||'—'],['SIM',c.sim||'—'],['Plomba',c.plomba||'—'],
+          ['Koordinata',p?p.latitude.toFixed(5)+', '+p.longitude.toFixed(5):'—']].map(([l,v,col])=>({l:T(l),v:T(v),c:col||'inherit'}));
+        return {title:c.davlatRaqam||(sel.dev&&sel.dev.name)||'',st:T(sel.st.t),stBg:sel.st.bg,stColor:sel.st.c,kv};})():null;
+      const live=gpsAll.filter(r=>r.dev).length;
+      return {title:T('Karta (GPS)'),subtitle:T(gpsAll.length+' ta obyekt · '+live+' tasi Traccar\'ga ulangan'),
+        dot:s.gpsSync==='ok'?'#22C55E':s.gpsSync==='err'?'#EF4444':'#9CA3AF',
+        status:T(s.gpsSync==='ok'?'Jonli · har 10 soniyada yangilanadi':s.gpsSync==='err'?'Ulanishda xato':'Traccar ulanmagan'),
+        refresh:()=>this.gpsLoad(),refreshL:T('Yangilash'),toggleSet:()=>this.setState({gpsSet:!(s.gpsSet||!cfgOk),gpsForm:this.gpsCfg()}),setL:T('Sozlama'),
+        err:s.gpsErr?T(s.gpsErr):'',showSet:s.gpsSet!=null?!!s.gpsSet:!cfgOk,
+        setTitle:T('Traccar serveriga ulanish'),setSub:T("demo3.traccar.org saytida ochgan akkauntingiz email va parolini kiriting. Ma'lumot faqat shu brauzerda saqlanadi."),
+        lUrl:T('Server manzili'),lEmail:T('Email'),lPass:T('Parol'),fUrl:gf.url||'',fEmail:gf.email||'',fPass:gf.pass||'',
+        onUrl:e=>this.setState({gpsForm:{...gf,url:e.target.value}}),onEmail:e=>this.setState({gpsForm:{...gf,email:e.target.value}}),onPass:e=>this.setState({gpsForm:{...gf,pass:e.target.value}}),
+        saveSet:()=>{const v={url:(gf.url||'').trim()||'https://demo3.traccar.org',email:(gf.email||'').trim(),pass:gf.pass||''};try{localStorage.setItem(GPS_KEY,JSON.stringify(v));}catch(e){}this._gpsFit=false;this.setState({gpsSet:false,gpsErr:'',gpsSync:'loading'},()=>this.gpsLoad());},
+        saveL:T('Saqlash va ulanish'),phoneTitle:T('Telefonni sinash uchun ulash'),
+        phoneSteps:["Telefonga Traccar Client ilovasini o'rnating (Play Market yoki App Store).","Ilovada «Server URL» ga http://demo3.traccar.org:5055 yozing.","Ilovadagi «Device identifier» raqamini Traccar saytida yangi qurilma qilib qo'shing.","Ilovada xizmatni yoqing — 1 daqiqada telefon shu xaritada chiqadi."].map(x=>T(x)),
+        q:s.gpsQ||'',onQ:e=>this.setState({gpsQ:e.target.value}),qPh:T('Raqam, haydovchi yoki IMEI'),count:String(view.length),
+        chips:[['all','Hammasi',gpsAll.length],['move','Harakatda',cnt('move')],['stop',"To'xtagan",cnt('stop')],['off','Oflayn',cnt('off')],['none','Ulanmagan',cnt('none')]]
+          .map(([k,l,n])=>({l:T(l),n:String(n),cls:flt===k?'on':'',pick:()=>this.setState({gpsFlt:k})})),
+        rows:view.map(r=>{const c=r.car||{},ig=ignOf(r.p);return {title:c.davlatRaqam||(r.dev&&r.dev.name)||'—',
+          sub:T([c.rusum,c.haydovchiNomi||(r.dev&&!r.car?'Telefon / boshqa qurilma':'')].filter(Boolean).join(' · ')||(c.imei?'IMEI '+c.imei:'—')),
+          st:T(r.st.t),stBg:r.st.bg,stColor:r.st.c,dot:r.st.dot,cls:r.id===s.gpsSel?'on':'',
+          speedL:T('Tezlik'),speed:r.p?kmh(r.p)+' km/s':'—',ignL:T('Zajig.'),ign:T(ig[0]),ignColor:ig[1],lastL:T('Signal'),last:r.p?T(ago(r.p.fixTime||r.p.deviceTime)):'—',
+          pick:()=>this.gpsPick(r.id)};}),
+        empty:!view.length,emptyText:T(gpsAll.length?"Bu filtr bo'yicha obyekt yo'q.":"Hali mashina yo'q. Mashinalar bo'limida qo'shing."),
+        hasSel:!!selV,selTitle:selV?selV.title:'',selSt:selV?selV.st:'',selStBg:selV?selV.stBg:'',selStColor:selV?selV.stColor:'',selKv:selV?selV.kv:[],close:()=>this.setState({gpsSel:null},()=>this.gpsDraw()),closeL:T('Yopish'),ref:this.gpsRefCb};})();
     const kbm=s.kbMsg;
     const tpls=Object.keys(TEMPLATES).map(k=>{const D=TEMPLATES[k],u=s.tpl[k]||(k==='mehnat'?MEH_DEF:null);const isHtml=!u||u.mode==='html';
       const html=isHtml?((u&&u.html)||DEFAULT_HTML[k]):null;
@@ -2559,6 +2739,7 @@ class Component extends DCLogic {
       crop:{open:!!s.crop,ref:this.cropRefCb,msg:s.cropMsg?T(s.cropMsg.text):'',hasMsg:!!s.cropMsg,msgColor:s.cropMsg&&!s.cropMsg.ok?'#FCA5A5':'#A7F3D0',zoom:String(this._cr?this._cr.zoom:1),onZoom:e=>{if(!this._cr)return;this._cr.zoom=Number(e.target.value);this.setState({cropZoom:this._cr.zoom});this.drawCrop();},
         save:()=>this.saveCrop(),close:()=>{this._cr=null;this.setState({crop:null});}},
       appVer:'v'+APP_VER,
+      isGps:s.view==='gps',gps:gpsV,
       isSettings:s.view==='settings',setCls:navView==='settings'?'on':'',
       goSettings:()=>{const c=s.cfg||{};this.go('settings',{setForm:{url:c.url||'',token:c.token||'',firm:c.firm||''},setMsg:null});},
       syncText:T(({off:"Sheets ulanmagan",loading:"Yuklanmoqda…",saving:"Saqlanmoqda…",ok:"Sheets ✓",err:"Sheets: xato",empty:"Sheets bo'sh"})[s.sync||'off']),

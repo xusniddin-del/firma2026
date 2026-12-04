@@ -28,3 +28,9 @@ Apps Script kodi o'zgartirilsa: **Joylashtirish → Joylashtirishlarni boshqaris
 
 Bu bo'limlar Google Sheets'ga saqlanishi uchun `apps-script/Code.gs` ni yangilang
 (**Joylashtirish → Joylashtirishlarni boshqarish → tahrirlash → Yangi versiya**).
+
+## Karta (GPS)
+Menyudagi **Karta (GPS)** bo'limi mashinalarni xaritada jonli ko'rsatadi (Traccar serveridan, har 10 soniyada).
+1. Bo'limda **Sozlama**: server manzili (`https://demo3.traccar.org`), Traccar akkaunti email va paroli.
+2. Traccar'dagi qurilma **IMEI** yoki **nomi (davlat raqami)** Mashinalar bo'limidagi bilan bir xil bo'lsa, avtomatik bog'lanadi.
+3. Telefonni sinash: Traccar Client ilovasi → Server URL `http://demo3.traccar.org:5055` → Device identifier'ni Traccar saytida qurilma qilib qo'shing.
