@@ -1148,7 +1148,9 @@ const ICON={
   kb:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6',
   mehnat:'M8 3h8l3 3v15H5V3h3M9 3v4h6V3M8 12h8M8 16h5M15 18l1.5 1.5L20 16',
   payments:'M3 6h18v12H3zM3 10h18M7 15h4',
-  fond:'M4 8h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2h11v3M16 13.5h.01'
+  fond:'M4 8h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2h11v3M16 13.5h.01',
+  cars:'M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  sims:'M7 3h7l4 4v14H7zM10 11h5v6h-5zM12.5 11v6'
 };
 
 /* ---------- Haydovchilar, xodimlar, firmalar ---------- */
@@ -1761,6 +1763,83 @@ ENT.mehnat = {key:'firma-mehnat-v1', nav:'Mehnat shartnomasi', listTitle:'Mehnat
       {label:'Muddati tugagan',value:String(list.length-fa.length),note:'Qayta tuzish kerak',color:'#B91C1C',bar:'#EF4444'}];}};
 const STAFF_SEED = [['Rahimov','Akmal','Bosh menejer','Boshqaruv'],['Karimova','Dilnoza','Sotuv menejeri','Sotuv'],['Tursunov','Sardor','Yurist','Yuridik'],['Yusupova','Malika','Hisobchi','Hisobxona']]
   .map(([f,i,l,b],n)=>({id:'x'+n,familiya:f,ism:i,otasi:'',telefon:'+998 90 55'+n+' 1'+n+' 2'+n,lavozim:l,bolim:b,kirgan:'2025-0'+(n+2)+'-01',holat:'Faol'}));
+/* ---------- Mashinalar va SIM kartalar (GPS) ---------- */
+const CAR_ST = ['Faol','Bekor qilingan','Brak'];
+const SIM_ST = ['Faol',"Bo'sh (zaxirada)",'Bloklangan'];
+const OWNERS = ['UZGPS',"O'zimizniki"];
+const stColor = h => h==='Faol'?'#15803D':h==='Brak'||h==='Bloklangan'?'#B91C1C':'#B45309';
+const simOf = (d,raqam) => (d.sims||[]).find(x=>x.raqam===raqam);
+const carOfSim = (d,raqam) => (d.cars||[]).find(x=>x.sim===raqam);
+ENT.cars = {key:'firma-mashinalar-v1', nav:'Mashinalar', listTitle:'Mashinalar', add:'+ Yangi mashina', newTitle:'Yangi mashina', editTitle:"Mashina ma'lumotlarini tahrirlash", kicker:"Avtoparkga qo'shish", one:'mashina',
+  searchPh:'Davlat raqami, IMEI, SIM yoki haydovchi', emptyTitle:"Hali mashina qo'shilmagan", emptyText:"Birinchi mashinani va uning GPS qurilmasini kiriting.",
+  sections:[
+    {title:'Avtomobil', fields:[
+      {k:'davlatRaqam',l:'Davlat raqami',req:1,raw:1,up:1,ph:'40 K 820 UB',max:12},
+      {k:'rusum',l:'Rusumi',req:1,raw:1,ph:'Damas'},
+      {k:'rang',l:'Rangi',ph:'Oq'},
+      {k:'yil',l:'Ishlab chiqarilgan yili',raw:1,num:1,ph:'2020',max:4},
+      {k:'holat',l:'Holati',opts:CAR_ST,col:'1/-1'}]},
+    {title:'GPS qurilma', fields:[
+      {k:'qurilma',l:'Qurilma turi',raw:1,up:1,ph:'FMB965'},
+      {k:'imei',l:'IMEI',raw:1,num:1,ph:'353742372575019',max:15,hint:'15 raqam'},
+      {k:'plomba',l:'Plomba raqamlari',raw:1,ph:'551356757-58'},
+      {k:'ornatilgan',l:"O'rnatilgan sana",type:'date',raw:1},
+      {k:'egasi',l:'Qurilma kimniki',opts:OWNERS,col:'1/-1'}]},
+    {title:'SIM karta va haydovchi', fields:[
+      {k:'sim',l:'SIM karta',col:'1/-1',dyn:(f,d)=>(d.sims||[]).filter(x=>x.holat!=='Bloklangan').map(x=>({v:x.raqam,l:x.raqam+(x.operator?' · '+x.operator:'')})),emptyOpt:()=>"— avval SIM karta qo'shing —"},
+      {k:'haydovchiId',l:'Haydovchi',col:'1/-1',dyn:(f,d)=>(d.drivers||[]).map(x=>({v:x.id,l:fio(x)+(x.davlatRaqam?' · '+x.davlatRaqam:'')})),emptyOpt:()=>"— avval haydovchi qo'shing —"},
+      {k:'izoh',l:'Izoh',ph:"Qo'shimcha ma'lumot",col:'1/-1'}]}],
+  beforeSave:(x,d)=>{const h=(d.drivers||[]).find(y=>y.id===x.haydovchiId);x.haydovchiNomi=h?fio(h):'';return x;},
+  cols:['Mashina','GPS qurilma','SIM karta','Haydovchi','Holat'],
+  row:(x,T)=>[
+    {v:x.davlatRaqam,sub:T([x.rusum,x.rang,x.yil].filter(Boolean).join(' · ')),w:700},
+    {v:(x.qurilma||'—')+(x.imei?' · '+x.imei:''),sub:T([x.plomba?'Plomba: '+x.plomba:'',x.egasi||''].filter(Boolean).join(' · '))},
+    {v:x.sim||'—'},
+    {v:T(x.haydovchiNomi||'—')},
+    {v:T(x.holat||'Faol'),color:stColor(x.holat||'Faol'),w:600}],
+  summary:(list,d,T)=>{const n=h=>list.filter(x=>(x.holat||'Faol')===h).length;
+    return [{label:'Faol mashinalar',value:String(n('Faol')),note:list.length+' ta jami',color:'#15803D',bar:'#22C55E'},
+      {label:'Bekor qilingan',value:String(n('Bekor qilingan')),note:'Kuzatuvdan chiqarilgan',color:'#B45309',bar:'#F59E0B'},
+      {label:'Brak',value:String(n('Brak')),note:"Ta'mir yoki almashtirish kerak",color:'#B91C1C',bar:'#EF4444'}];}};
+ENT.sims = {key:'firma-simkartalar-v1', nav:'SIM kartalar', listTitle:'SIM kartalar', add:'+ Yangi SIM karta', newTitle:'Yangi SIM karta', editTitle:"SIM kartani tahrirlash", kicker:"GPS qurilmalar uchun", one:'SIM karta',
+  searchPh:'Raqam, operator yoki izoh', emptyTitle:"Hali SIM karta qo'shilmagan", emptyText:"GPS qurilmalardagi SIM kartalarni shu yerda yuriting.",
+  sections:[
+    {title:'SIM karta', fields:[
+      {k:'raqam',l:'Telefon raqami',req:1,raw:1,type:'tel',ph:'+998 50 805 92 26'},
+      {k:'operator',l:'Operator',opts:['Ucell','Beeline','Mobiuz','Uzmobile']},
+      {k:'tarif',l:'Tarif',ph:'Internet 1 GB'},
+      {k:'oylik',l:"Oylik to'lov (so'm)",raw:1,num:1,ph:'15000'},
+      {k:'egasi',l:'SIM kimniki',opts:OWNERS},
+      {k:'holat',l:'Holati',opts:SIM_ST},
+      {k:'izoh',l:'Izoh',ph:"Qo'shimcha ma'lumot",col:'1/-1'}]}],
+  cols:['SIM raqam','Operator','Mashina','Oylik','Holat'],
+  row:(x,T,d)=>{const c=d?carOfSim(d,x.raqam):null;return [
+    {v:x.raqam,sub:T(x.egasi||''),w:700},
+    {v:T(x.operator||'—'),sub:T(x.tarif||'')},
+    {v:c?c.davlatRaqam:T('Biriktirilmagan'),color:c?'inherit':'#6B7280'},
+    {v:x.oylik?T(fmt(x.oylik)):'—'},
+    {v:T(x.holat||'Faol'),color:stColor(x.holat||'Faol'),w:600}];},
+  summary:(list,d,T)=>{const used=list.filter(x=>carOfSim(d,x.raqam)).length;const sum=list.filter(x=>x.holat!=='Bloklangan').reduce((n,x)=>n+Number(x.oylik||0),0);
+    return [{label:'Mashinaga biriktirilgan',value:String(used),note:list.length+' ta jami',color:'#15803D',bar:'#22C55E'},
+      {label:"Bo'sh SIM kartalar",value:String(list.length-used),note:'Yangi mashinaga berish mumkin',color:'#1D4ED8',bar:'#3B82F6'},
+      {label:"Oylik to'lov",value:short(sum),note:'Faol SIM kartalar uchun',color:'#111827',bar:'#2F45E8'}];}};
+/* AKT №20484 (UZGPS, 12.11.2026) bo'yicha boshlang'ich ma'lumot. Raqamlarni hujjat bilan solishtirib chiqing. */
+const AKT_ROWS = [
+  ['40 K 820 UB','353742372575019','551356757-58','+998 50 805 92 26'],
+  ['10 V 094 HB','353742372574939','551356759-60','+998 93 555 25 53'],
+  ['40 Y 215 OB','353742372576231','551356761-62','+998 50 805 92 23'],
+  ['40 E 392 KB','353742372576629','551356763-64','+998 50 805 92 16'],
+  ['40 F 349 SB','353742372575308','551356769-70','+998 50 805 91 86'],
+  ['40 P 871 UB','353742372549584','551356771-72','+998 50 805 91 83'],
+  ['40 J 164 GB','353742372575282','551356773-74','+998 50 805 91 80'],
+  ['40 N 379 EB','353742372559211','551356775-76','+998 50 805 91 79'],
+  ['40 G 749 RB','353742372559120','551356777-78','+998 50 805 91 76'],
+  ['40 E 265 UB','353742372565861','551356779-80','+998 50 805 91 75'],
+  ['40 Q 091 WA','353742372565945','551356781-82','+998 50 805 91 74'],
+  ['40 F 361 SB','353742372565796','551356783-84','+998 50 570 62 44']];
+const CARS_SEED = AKT_ROWS.map(([r,imei,pl,sim],n)=>({id:'c'+n,davlatRaqam:r,rusum:'Damas',rang:'',yil:'',holat:'Faol',qurilma:'FMB965',imei,plomba:pl,ornatilgan:'2026-11-14',egasi:'UZGPS',sim,haydovchiId:'',haydovchiNomi:'',izoh:"AKT №20484"}));
+const SIMS_SEED = AKT_ROWS.map(([r,,,sim],n)=>({id:'s'+n,raqam:sim,operator:'',tarif:'',oylik:'',egasi:'UZGPS',holat:'Faol',izoh:"AKT №20484"}));
+const SEEDS = {cars:CARS_SEED,sims:SIMS_SEED};
 function loadImage(file,S,cb){
   const r=new FileReader();
   r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,S/Math.max(img.width,img.height));
@@ -1785,12 +1864,12 @@ function blankE(ent){
 class Component extends DCLogic {
   state = { view:'dash', items:null, q:'', fStatus:'', fDrv:'', curId:null, form:null, editId:null, err:'', range:'12', script:'lat',
     readN:[], notifOpen:false, sel:[], esel:[], eTo:'', curLine:'', lnModal:null, lnMsg:null, bulkOpen:false, bulkN:1, bulkMode:'new', tpl:{}, kbMsg:null, yvMsg:null, ent:'drivers', photoErr:'', delId:null, askDelCur:false, eForm:null, eEditId:null, eq:'', flash:'',
-    data:{drivers:[],staff:STAFF_SEED,firms:[],payments:[],fond:[]} };
+    data:{drivers:[],staff:STAFF_SEED,firms:[],payments:[],fond:[],cars:CARS_SEED,sims:SIMS_SEED} };
   componentDidMount(){
     let items; try{items=JSON.parse(localStorage.getItem(KEY));}catch(e){}
     let script='lat'; try{script=localStorage.getItem(SKEY)||'lat';}catch(e){}
     const data={};
-    Object.keys(ENT).forEach(k=>{let v=null;try{v=JSON.parse(localStorage.getItem(ENT[k].key));}catch(e){}data[k]=Array.isArray(v)?v:(k==='staff'?STAFF_SEED:[]);});
+    Object.keys(ENT).forEach(k=>{let v=null;try{v=JSON.parse(localStorage.getItem(ENT[k].key));}catch(e){}data[k]=Array.isArray(v)?v:(k==='staff'?STAFF_SEED:SEEDS[k]||[]);});
     let tpl={};try{tpl=JSON.parse(localStorage.getItem(TPL_KEY))||{};}catch(e){}
     if(tpl.yol&&tpl.yol.mode==='html'&&tpl.yol.html&&tpl.yol.html.indexOf('pgbreak')<0&&tpl.yol.html.indexOf('garajga')<0){tpl={...tpl,yol:{...tpl.yol,html:tpl.yol.html+'<div class="pgbreak" contenteditable="false"></div>'+p2Html()}};try{localStorage.setItem(TPL_KEY,JSON.stringify(tpl));}catch(e){}}
     let readN=[];try{readN=JSON.parse(localStorage.getItem(NKEY))||[];}catch(e){}
@@ -1823,8 +1902,9 @@ class Component extends DCLogic {
     im.onerror=()=>this.setState({setMsg:{ok:0,text:"Rasmni o'qib bo'lmadi."}});im.src=u;}
   push(key,value){const c=this.state.cfg||{};if(!c.url||this.state.sync==='empty')return;this._pt=this._pt||{};clearTimeout(this._pt[key]);
     this.setState({sync:'saving'});
-    this._pt[key]=setTimeout(()=>{this.apiCall({action:'save',key,value}).then(()=>this.setState({sync:'ok',syncAt:Date.now()})).catch(e=>this.setState({sync:'err',syncErr:String(e.message||e)}));},700);}
-  applyRemote(d){const data={...this.state.data};Object.keys(ENT).forEach(k=>{if(Array.isArray(d[k]))data[k]=d[k];});
+    this._pt[key]=setTimeout(()=>{this.apiCall({action:'save',key,value}).then(()=>this.setState({sync:'ok',syncAt:Date.now()})).catch(e=>{if(String(e.message)==='key'){this.setState({sync:'ok',needScript:true});return;}this.setState({sync:'err',syncErr:String(e.message||e)});});},700);}
+  applyRemote(d){const data={...this.state.data};const keep=[];Object.keys(ENT).forEach(k=>{if(!Array.isArray(d[k]))return;if(SEEDS[k]&&!d[k].length&&(data[k]||[]).length){keep.push(k);return;}data[k]=d[k];});
+    setTimeout(()=>keep.forEach(k=>this.push(k,this.state.data[k])),0);
     const items=Array.isArray(d.items)?d.items:[],tpl=d.tpl&&typeof d.tpl==='object'?d.tpl:{},readN=Array.isArray(d.readN)?d.readN:[];
     try{localStorage.setItem(KEY,JSON.stringify(items));Object.keys(ENT).forEach(k=>localStorage.setItem(ENT[k].key,JSON.stringify(data[k])));localStorage.setItem(TPL_KEY,JSON.stringify(tpl));localStorage.setItem(NKEY,JSON.stringify(readN));}catch(e){}
     this.setState({items,data,tpl,readN});}
@@ -1837,7 +1917,7 @@ class Component extends DCLogic {
     catch(e){this.setState({sync:'err',syncErr:String(e.message||e)});return 'err';}}
   async pushAll(){const s=this.state;const jobs=[['items',s.items||[]]].concat(Object.keys(ENT).map(k=>[k,s.data[k]||[]]),[['tpl',s.tpl||{}],['readN',s.readN||[]]]);
     this.setState({sync:'saving',setMsg:{ok:1,text:"Yuborilmoqda…"}});
-    try{for(const [k,v] of jobs)await this.apiCall({action:'save',key:k,value:v});
+    try{for(const [k,v] of jobs){try{await this.apiCall({action:'save',key:k,value:v});}catch(e){if(String(e.message)==='key'&&SEEDS[k]){this.setState({needScript:true});continue;}throw e;}}
       this.setState({sync:'ok',syncAt:Date.now(),setMsg:{ok:1,text:"Barcha ma'lumotlar Google Sheets'ga yuborildi. Endi har bir o'zgarish avtomatik saqlanadi."}});}
     catch(e){this.setState({sync:'err',syncErr:String(e.message||e),setMsg:{ok:0,text:"Yuborib bo'lmadi: "+errText(e)}});}}
   async saveCfg(){const f=this.state.setForm||{};const cfg={url:(f.url||'').trim(),token:(f.token||'').trim(),firm:(f.firm||'').trim()};
@@ -2252,7 +2332,7 @@ class Component extends DCLogic {
       return o;})}));
     const eq=s.eq.trim().toLowerCase();
     const erows=elist.filter(x=>{if(!eq)return true;const r=Object.entries(x).filter(([k])=>k!=='rasm').map(([,v])=>v).join(' ');return (r+' '+conv('cyr',r)+' '+conv('new',r)).toLowerCase().includes(eq);})
-      .map(x=>({id:x.id,sel:(s.esel||[]).indexOf(x.id)>=0,selBg:(s.esel||[]).indexOf(x.id)>=0?'#F5F7FF':'',toggle:()=>this.setState(st=>{const a=st.esel||[];return {esel:a.indexOf(x.id)<0?[...a,x.id]:a.filter(y=>y!==x.id),yvMsg:null};}),cells:ent.row(x,T).map(c=>({v:c.v||'—',sub:c.sub||'',w:c.w||400,img:c.img||'',ini:c.ini||'',color:c.color||'inherit'})),
+      .map(x=>({id:x.id,sel:(s.esel||[]).indexOf(x.id)>=0,selBg:(s.esel||[]).indexOf(x.id)>=0?'#F5F7FF':'',toggle:()=>this.setState(st=>{const a=st.esel||[];return {esel:a.indexOf(x.id)<0?[...a,x.id]:a.filter(y=>y!==x.id),yvMsg:null};}),cells:ent.row(x,T,s.data).map(c=>({v:c.v||'—',sub:c.sub||'',w:c.w||400,img:c.img||'',ini:c.ini||'',color:c.color||'inherit'})),
         edit:()=>this.go('eform',{eForm:{...blankE(s.ent),...x},eEditId:x.id,flash:''}),hasDoc:!!ent.doc,view:()=>this.go('edoc',{edocId:x.id,yvMsg:null}),
         normal:s.delId!==x.id,asking:s.delId===x.id,
         del:()=>this.setState({delId:x.id}),no:()=>this.setState({delId:null}),
@@ -2287,7 +2367,7 @@ class Component extends DCLogic {
         this.go('elist',{eq:'',eForm:null,eEditId:null,flash:T(s.eEditId?"O'zgarishlar saqlandi.":ent.newTitle+" saqlandi.")});
       }
     };
-    const nav2=['drivers','staff','firms','kb'].map(k=>{
+    const nav2=['drivers','cars','sims','staff','firms','kb'].map(k=>{
       const on=navView===k;const n=(k==='kb'||k==='mehnat')?0:(dataL[k]||[]).length;
       return {label:T(k==='kb'?'Bilim bazasi':k==='mehnat'?'Mehnat shartnomasi':ENT[k].nav),icon:ICON[k],cls:on?'on':'',badge:n?String(n):'',badgeBg:on?'rgba(255,255,255,.22)':'#EEF0F4',
         go:()=>k==='kb'?this.go('kb'):k==='mehnat'?this.go('mehnat'):this.goE(k,ENT[k].openForm?'eform':'elist')};});

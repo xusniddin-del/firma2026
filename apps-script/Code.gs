@@ -23,6 +23,8 @@ const SHEETS = {
   firms:    'Firmalar',
   payments: "To'lovlar",
   fond:     'Fond',
+  cars:     'Mashinalar',
+  sims:     'SIM kartalar',
   mehnat:   'Mehnat shartnomalari',
   readN:    "O'qilgan bildirishnomalar",
   tpl:      'Shablonlar'
